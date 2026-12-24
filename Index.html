@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><link rel="manifest" href="./manifest.json" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>PT. Yayan Sejahtera</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #f87171;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 175px;
+    }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .summary {
+      background: linear-gradient(135deg, #0284c7, #0f172a);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .brand {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+      margin-bottom: 10px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .summary-top .label {
+      flex: 1;
+      min-width: 0;
+    }
+    .summary-actions {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .summary-actions button { white-space: nowrap; }
+    .summary .label { color: #e0f2fe; font-size: 0.85rem; }
+    .summary .total { font-size: 1.9rem; font-weight: 800; margin: 4px 0 10px; }
+    .budget-bar {
+      background: rgba(255,255,255,0.15);
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .budget-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .budget-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .budget-sub {
+      font-size: 0.74rem;
+      color: #bae6fd;
+      margin-bottom: 12px;
+    }
+    .controls { display: flex; gap: 8px; }
+    input, select, textarea, button {
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 11px 12px;
+      font-size: 0.92rem;
+    }
+    input, select, textarea {
+      background: var(--card-2);
+      color: var(--text);
+      width: 100%;
+    }
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+    }
+    button.secondary { background: rgba(255,255,255,0.12); color: var(--text); }
+    button.income-btn { background: rgba(34, 197, 94, 0.22); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.45); }
+    button.small { padding: 7px 10px; font-size: 0.8rem; border-radius: 10px; }
+    button.danger { background: transparent; color: var(--danger); padding: 6px 8px; font-size: 1rem; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--card-2);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .chip b { color: var(--accent); }
+
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+      padding-left: 2px;
+    }
+    .item {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .item.income-item { border-left: 3px solid var(--ok); }
+    .item .title { font-weight: 600; font-size: 0.95rem; }
+    .item .meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .item .right { display: flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+    .amount-income { color: #4ade80; }
+
+    /* Grup tombol melayang di kanan bawah */
+    .fab-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 40;
+    }
+    .fab {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(56,189,248,0.45);
+    }
+    .fab-mini {
+      width: 50px;
+      height: 50px;
+      align-self: center;
+      border-radius: 50%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Pop-up selalu di tengah layar */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal h3 { margin: 0; font-size: 1.05rem; }
+    .modal-sub { font-size: 0.75rem; color: var(--muted); }
+    .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+    .modal-actions button { flex: 1; }
+
+    /* Kalkulator */
+    .calc-screen {
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: right;
+    }
+    .calc-expr {
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-height: 18px;
+      overflow-wrap: anywhere;
+    }
+    .calc-val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .calc-btn {
+      padding: 13px 0;
+      font-size: 1.05rem;
+      border-radius: 12px;
+      background: var(--card-2);
+      color: var(--text);
+    }
+    .calc-btn.op { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    .calc-btn.clear { background: rgba(248,113,113,0.2); color: #fca5a5; }
+    .calc-btn.eq { background: var(--accent); color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="summary">
+      <div class="brand">PT. Yayan Sejahtera</div>
+      <div class="summary-top">
+        <span class="label">Total Pengeluaran</span>
+        <div class="summary-actions">
+          <button type="button" class="income-btn small" id="openIncomeBtn">+ Pemasukan</button>
+          <button type="button" class="secondary small" id="editBudgetBtn">Atur Budget</button>
+        </div>
+      </div>
+      <div class="total" id="totalView">Rp 0</div>
+      <div class="budget-bar"><div class="budget-fill" id="budgetFill"></div></div>
+      <div class="budget-info">
+        <span id="budgetLeft">Budget belum diatur</span>
+        <span id="budgetPct">0%</span>
+      </div>
+      <div class="budget-sub" id="budgetDetail">Budget awal: Rp 0 • Pemasukan: Rp 0</div>
+      <div class="controls">
+        <input type="month" id="monthFilter" />
+        <button type="button" class="secondary" id="exportBtn" style="white-space:nowrap;">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Ringkasan per Kategori</span></div>
+      <div class="chips" id="catSummary"></div>
+    </div>
+
+    <div class="section-label">Riwayat Pemasukan (Menambah Budget)</div>
+    <div class="list" id="incomeListView"></div>
+
+    <div class="section-label">Riwayat Pengeluaran</div>
+    <div class="list" id="listView"></div>
+  </div>
+
+  <!-- Ikon Kalkulator -> Catatan -> Tambah Pengeluaran -->
+  <div class="fab-stack">
+    <button type="button" class="fab-mini" id="openCalcBtn" title="Kalkulator" aria-label="Kalkulator">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+        <line x1="8" y1="6" x2="16" y2="6"></line>
+        <line x1="8" y1="10" x2="8" y2="10"></line>
+        <line x1="12" y1="10" x2="12" y2="10"></line>
+        <line x1="16" y1="10" x2="16" y2="10"></line>
+        <line x1="8" y1="14" x2="8" y2="14"></line>
+        <line x1="12" y1="14" x2="12" y2="14"></line>
+        <line x1="16" y1="14" x2="16" y2="14"></line>
+        <line x1="8" y1="18" x2="8" y2="18"></line>
+        <line x1="12" y1="18" x2="16" y2="18"></line>
+      </svg>
+    </button>
+    <button type="button" class="fab-mini" id="openNoteBtn" title="Catatan Belanja Bulanan / Pasar" aria-label="Catatan Belanja Bulanan / Pasar">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="8" y1="13" x2="16" y2="13"></line>
+        <line x1="8" y1="17" x2="13" y2="17"></line>
+      </svg>
+    </button>
+    <button type="button" class="fab" id="openModalBtn" title="Tambah Pengeluaran" aria-label="Tambah Pengeluaran">+</button>
+  </div>
+
+  <!-- Modal Kalkulator -->
+  <div class="backdrop" id="calcBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Kalkulator</h3>
+        <button type="button" class="secondary small" id="closeCalcBtn">Tutup</button>
+      </div>
+      <div class="calc-screen">
+        <div class="calc-expr" id="calcExpr"></div>
+        <div class="calc-val" id="calcVal">0</div>
+      </div>
+      <div class="calc-grid">
+        <button type="button" class="calc-btn clear" data-calc="C">C</button>
+        <button type="button" class="calc-btn op" data-calc="⌫">⌫</button>
+        <button type="button" class="calc-btn op" data-calc="/">÷</button>
+        <button type="button" class="calc-btn op" data-calc="*">×</button>
+
+        <button type="button" class="calc-btn" data-calc="7">7</button>
+        <button type="button" class="calc-btn" data-calc="8">8</button>
+        <button type="button" class="calc-btn" data-calc="9">9</button>
+        <button type="button" class="calc-btn op" data-calc="-">−</button>
+
+        <button type="button" class="calc-btn" data-calc="4">4</button>
+        <button type="button" class="calc-btn" data-calc="5">5</button>
+        <button type="button" class="calc-btn" data-calc="6">6</button>
+        <button type="button" class="calc-btn op" data-calc="+">+</button>
+
+        <button type="button" class="calc-btn" data-calc="1">1</button>
+        <button type="button" class="calc-btn" data-calc="2">2</button>
+        <button type="button" class="calc-btn" data-calc="3">3</button>
+        <button type="button" class="calc-btn eq" data-calc="=">=</button>
+
+        <button type="button" class="calc-btn" data-calc="0" style="grid-column: span 2;">0</button>
+        <button type="button" class="calc-btn" data-calc=".">.</button>
+        <button type="button" class="calc-btn op" id="useCalcBtn" style="font-size:0.82rem;">Pakai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Catatan Manual Belanja -->
+  <div class="backdrop" id="noteBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Catatan Belanja Bulanan / Pasar</h3>
+        <span class="modal-sub" id="noteStatus">Tersimpan</span>
+      </div>
+      <textarea id="manualNote" placeholder="Tulis bebas item yang mau dibeli nanti...&#10;Contoh:&#10;- Beras 5kg&#10;- Minyak goreng&#10;- Cabai, bawang merah, tahu"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="copyNoteBtn">Salin</button>
+        <button type="button" id="closeNoteBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Pengeluaran -->
+  <div class="backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>Tambah Pengeluaran</h3>
+      <input type="text" id="descInput" placeholder="Keterangan (mis. Makan siang, Token)" />
+      <input type="number" id="amountInput" placeholder="Nominal (Rp)" min="1" inputmode="numeric" />
+      <select id="catInput">
+        <option value="Makan & Minum">Makan & Minum</option>
+        <option value="Transport">Transport</option>
+        <option value="Uang Mingguan">Uang Mingguan</option>
+        <option value="BAYAR RUSUN">BAYAR RUSUN</option>
+        <optgroup label="Belanja">
+          <option value="Belanja Warung">Belanja Warung</option>
+          <option value="Belanja Kering">Belanja Kering</option>
+          <option value="Belanja Pasar">Belanja Pasar</option>
+          <option value="Belanja Online">Belanja Online</option>
+        </optgroup>
+        <option value="Lainnya">Lainnya</option>
+      </select>
+      <input type="date" id="dateInput" />
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="cancelBtn">Batal</button>
+        <button type="button" id="saveBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Pemasukan -->
+  <div class="backdrop" id="incomeBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>Tambah Pemasukan</h3>
+      <input type="text" id="incomeDescInput" placeholder="Sumber pemasukan (mis. Gaji, Bonus, Proyek)" />
+      <input type="number" id="incomeAmountInput" placeholder="Nominal (Rp)" min="1" inputmode="numeric" />
+      <input type="date" id="incomeDateInput" />
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="cancelIncomeBtn">Batal</button>
+        <button type="button" id="saveIncomeBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Atur Budget -->
+  <div class="backdrop" id="budgetBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>Atur Budget Awal Bulanan</h3>
+      <input type="number" id="budgetInput" placeholder="Contoh: 3000000" min="0" inputmode="numeric" />
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="cancelBudgetBtn">Batal</button>
+        <button type="button" id="saveBudgetBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA_KEY = "pt_yayan_sejahtera_pengeluaran_v2";
+    const INCOME_KEY = "pt_yayan_sejahtera_pemasukan_v1";
+    const BUDGET_KEY = "pt_yayan_sejahtera_budget_v2";
+    const NOTE_KEY = "pt_yayan_sejahtera_catatan_manual_v1";
+
+    const rupiah = (n) => new Intl.NumberFormat("id-ID", {
+      style: "currency", currency: "IDR", maximumFractionDigits: 0
+    }).format(n || 0);
+
+    const monthFilter = document.getElementById("monthFilter");
+    const totalView = document.getElementById("totalView");
+    const budgetFill = document.getElementById("budgetFill");
+    const budgetLeft = document.getElementById("budgetLeft");
+    const budgetPct = document.getElementById("budgetPct");
+    const budgetDetail = document.getElementById("budgetDetail");
+    const catSummary = document.getElementById("catSummary");
+    const incomeListView = document.getElementById("incomeListView");
+    const listView = document.getElementById("listView");
+
+    const calcBackdrop = document.getElementById("calcBackdrop");
+    const calcExprEl = document.getElementById("calcExpr");
+    const calcValEl = document.getElementById("calcVal");
+
+    const noteBackdrop = document.getElementById("noteBackdrop");
+    const manualNote = document.getElementById("manualNote");
+    const noteStatus = document.getElementById("noteStatus");
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const descInput = document.getElementById("descInput");
+    const amountInput = document.getElementById("amountInput");
+    const catInput = document.getElementById("catInput");
+    const dateInput = document.getElementById("dateInput");
+
+    const incomeBackdrop = document.getElementById("incomeBackdrop");
+    const incomeDescInput = document.getElementById("incomeDescInput");
+    const incomeAmountInput = document.getElementById("incomeAmountInput");
+    const incomeDateInput = document.getElementById("incomeDateInput");
+
+    const budgetBackdrop = document.getElementById("budgetBackdrop");
+    const budgetInput = document.getElementById("budgetInput");
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const todayStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+    monthFilter.value = todayStr.slice(0, 7);
+    dateInput.value = todayStr;
+    incomeDateInput.value = todayStr;
+
+    const loadData = () => JSON.parse(localStorage.getItem(DATA_KEY) || "[]");
+    const saveData = (items) => localStorage.setItem(DATA_KEY, JSON.stringify(items));
+    const loadIncome = () => JSON.parse(localStorage.getItem(INCOME_KEY) || "[]");
+    const saveIncome = (items) => localStorage.setItem(INCOME_KEY, JSON.stringify(items));
+    const loadBudget = () => Number(localStorage.getItem(BUDGET_KEY) || 0);
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    // Kalkulator
+    let expr = "";
+    let lastResult = "0";
+    function updateCalcScreen() {
+      calcExprEl.textContent = expr.replace(/\*/g, "×").replace(/\//g, "÷");
+      calcValEl.textContent = lastResult;
+    }
+    function evalExpr(raw) {
+      const clean = raw.replace(/[^0-9+\-*/.]/g, "");
+      if (!clean) return 0;
+      const val = Function(`"use strict"; return (${clean});`)();
+      return Number.isFinite(val) ? Math.round(val * 100) / 100 : 0;
+    }
+    document.getElementById("openCalcBtn").onclick = () => {
+      calcBackdrop.classList.add("open");
+      updateCalcScreen();
+    };
+    const closeCalc = () => calcBackdrop.classList.remove("open");
+    document.getElementById("closeCalcBtn").onclick = closeCalc;
+    calcBackdrop.onclick = (e) => { if (e.target === calcBackdrop) closeCalc(); };
+
+    document.querySelectorAll("[data-calc]").forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.calc;
+        if (k === "C") {
+          expr = "";
+          lastResult = "0";
+        } else if (k === "⌫") {
+          expr = expr.slice(0, -1);
+          lastResult = expr ? String(evalExpr(expr)) : "0";
+        } else if (k === "=") {
+          const res = evalExpr(expr);
+          lastResult = String(res);
+          expr = String(res);
+        } else {
+          if (["+","-","*","/"].includes(k) && ["+","-","*","/"].includes(expr.slice(-1))) {
+            expr = expr.slice(0, -1) + k;
+          } else {
+            expr += k;
+          }
+          if (!["+","-","*","/"].includes(expr.slice(-1))) {
+            lastResult = String(evalExpr(expr));
+          }
+        }
+        updateCalcScreen();
+      };
+    });
+
+    document.getElementById("useCalcBtn").onclick = () => {
+      const num = Math.round(Number(lastResult) || 0);
+      if (num <= 0) return alert("Hasil kalkulator harus lebih dari 0.");
+      amountInput.value = String(num);
+      closeCalc();
+      dateInput.value = `${monthFilter.value}-${pad(now.getDate())}`;
+      modalBackdrop.classList.add("open");
+      descInput.focus();
+    };
+
+    // Modal Catatan Manual
+    manualNote.value = localStorage.getItem(NOTE_KEY) || "";
+    let noteTimer;
+    manualNote.addEventListener("input", () => {
+      localStorage.setItem(NOTE_KEY, manualNote.value);
+      noteStatus.textContent = "Menyimpan...";
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => { noteStatus.textContent = "Tersimpan"; }, 400);
+    });
+
+    document.getElementById("openNoteBtn").onclick = () => {
+      noteBackdrop.classList.add("open");
+      manualNote.focus();
+    };
+    const closeNote = () => noteBackdrop.classList.remove("open");
+    document.getElementById("closeNoteBtn").onclick = closeNote;
+    noteBackdrop.onclick = (e) => { if (e.target === noteBackdrop) closeNote(); };
+
+    document.getElementById("copyNoteBtn").onclick = async () => {
+      const text = manualNote.value.trim();
+      if (!text) return alert("Catatan masih kosong.");
+      try {
+        await navigator.clipboard.writeText(text);
+        noteStatus.textContent = "Tersalin";
+      } catch {
+        manualNote.select();
+        document.execCommand("copy");
+        noteStatus.textContent = "Tersalin";
+      }
+      setTimeout(() => { noteStatus.textContent = "Tersimpan"; }, 1500);
+    };
+
+    function render() {
+      const month = monthFilter.value;
+      const items = loadData().filter(i => i.date.startsWith(month));
+      const incomes = loadIncome().filter(i => i.date.startsWith(month));
+
+      const totalExpense = items.reduce((s, i) => s + Number(i.amount), 0);
+      const totalIncome = incomes.reduce((s, i) => s + Number(i.amount), 0);
+      const baseBudget = loadBudget();
+      const effectiveBudget = baseBudget + totalIncome;
+
+      totalView.textContent = rupiah(totalExpense);
+      budgetDetail.textContent = `Budget awal: ${rupiah(baseBudget)} • Pemasukan: +${rupiah(totalIncome)} • Total budget: ${rupiah(effectiveBudget)}`;
+
+      if (effectiveBudget > 0) {
+        const pct = Math.min(100, Math.round((totalExpense / effectiveBudget) * 100));
+        budgetFill.style.width = pct + "%";
+        budgetFill.style.background = pct >= 100 ? "var(--danger)" : pct >= 80 ? "var(--warn)" : "var(--ok)";
+        budgetPct.textContent = pct + "%";
+        const sisa = effectiveBudget - totalExpense;
+        budgetLeft.textContent = sisa >= 0 ? `Sisa: ${rupiah(sisa)}` : `Lewat: ${rupiah(Math.abs(sisa))}`;
+      } else {
+        budgetFill.style.width = "0%";
+        budgetPct.textContent = "0%";
+        budgetLeft.textContent = "Budget belum diatur";
+      }
+
+      const perCat = {};
+      items.forEach(i => { perCat[i.cat] = (perCat[i.cat] || 0) + Number(i.amount); });
+      const entries = Object.entries(perCat);
+      catSummary.innerHTML = entries.length
+        ? entries.sort((a,b) => b[1]-a[1]).map(([c, v]) => `<div class="chip"><span>${escapeHtml(c)}</span><b>${rupiah(v)}</b></div>`).join("")
+        : `<span class="meta" style="color:var(--muted);font-size:0.82rem;">Belum ada pengeluaran bulan ini.</span>`;
+
+      if (!incomes.length) {
+        incomeListView.innerHTML = `<div class="item"><span class="meta">Belum ada pemasukan di bulan ini.</span></div>`;
+      } else {
+        incomeListView.innerHTML = incomes
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .map(inc => `
+            <div class="item income-item">
+              <div>
+                <div class="title">${escapeHtml(inc.desc)}</div>
+                <div class="meta">Pemasukan • ${inc.date}</div>
+              </div>
+              <div class="right">
+                <span class="amount-income">+${rupiah(inc.amount)}</span>
+                <button type="button" class="danger" onclick="removeIncome('${inc.id}')" title="Hapus">✕</button>
+              </div>
+            </div>
+          `).join("");
+      }
+
+      if (!items.length) {
+        listView.innerHTML = `<div class="item"><span class="meta">Tekan tombol + di kanan bawah untuk mencatat.</span></div>`;
+      } else {
+        listView.innerHTML = items
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .map(item => `
+            <div class="item">
+              <div>
+                <div class="title">${escapeHtml(item.desc)}</div>
+                <div class="meta">${escapeHtml(item.cat)} • ${item.date}</div>
+              </div>
+              <div class="right">
+                <span>${rupiah(item.amount)}</span>
+                <button type="button" class="danger" onclick="removeItem('${item.id}')" title="Hapus">✕</button>
+              </div>
+            </div>
+          `).join("");
+      }
+    }
+
+    window.removeItem = (id) => {
+      if (confirm("Hapus pengeluaran ini?")) {
+        saveData(loadData().filter(i => i.id !== id));
+        render();
+      }
+    };
+    window.removeIncome = (id) => {
+      if (confirm("Hapus pemasukan ini? Budget otomatis berkurang.")) {
+        saveIncome(loadIncome().filter(i => i.id !== id));
+        render();
+      }
+    };
+
+    document.getElementById("openModalBtn").onclick = () => {
+      dateInput.value = `${monthFilter.value}-${pad(now.getDate())}`;
+      modalBackdrop.classList.add("open");
+      descInput.focus();
+    };
+    const closeModal = () => modalBackdrop.classList.remove("open");
+    document.getElementById("cancelBtn").onclick = closeModal;
+    modalBackdrop.onclick = (e) => { if (e.target === modalBackdrop) closeModal(); };
+    document.getElementById("saveBtn").onclick = () => {
+      const desc = descInput.value.trim();
+      const amount = Number(amountInput.value);
+      if (!desc || !amount || amount <= 0 || !dateInput.value) {
+        return alert("Isi keterangan, nominal, dan tanggal dengan benar.");
+      }
+      const items = loadData();
+      items.push({ id: String(Date.now()), desc, amount, cat: catInput.value, date: dateInput.value });
+      saveData(items);
+      descInput.value = "";
+      amountInput.value = "";
+      closeModal();
+      render();
+    };
+
+    document.getElementById("openIncomeBtn").onclick = () => {
+      incomeDateInput.value = `${monthFilter.value}-${pad(now.getDate())}`;
+      incomeBackdrop.classList.add("open");
+      incomeDescInput.focus();
+    };
+    const closeIncome = () => incomeBackdrop.classList.remove("open");
+    document.getElementById("cancelIncomeBtn").onclick = closeIncome;
+    incomeBackdrop.onclick = (e) => { if (e.target === incomeBackdrop) closeIncome(); };
+    document.getElementById("saveIncomeBtn").onclick = () => {
+      const desc = incomeDescInput.value.trim();
+      const amount = Number(incomeAmountInput.value);
+      if (!desc || !amount || amount <= 0 || !incomeDateInput.value) {
+        return alert("Isi sumber pemasukan, nominal, dan tanggal dengan benar.");
+      }
+      const list = loadIncome();
+      list.push({ id: String(Date.now()), desc, amount, date: incomeDateInput.value });
+      saveIncome(list);
+      incomeDescInput.value = "";
+      incomeAmountInput.value = "";
+      closeIncome();
+      render();
+    };
+
+    document.getElementById("editBudgetBtn").onclick = () => {
+      budgetInput.value = loadBudget() || "";
+      budgetBackdrop.classList.add("open");
+      budgetInput.focus();
+    };
+    const closeBudget = () => budgetBackdrop.classList.remove("open");
+    document.getElementById("cancelBudgetBtn").onclick = closeBudget;
+    budgetBackdrop.onclick = (e) => { if (e.target === budgetBackdrop) closeBudget(); };
+    document.getElementById("saveBudgetBtn").onclick = () => {
+      localStorage.setItem(BUDGET_KEY, String(Math.max(0, Number(budgetInput.value) || 0)));
+      closeBudget();
+      render();
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const month = monthFilter.value;
+      const items = loadData().filter(i => i.date.startsWith(month));
+      const incomes = loadIncome().filter(i => i.date.startsWith(month));
+      if (!items.length && !incomes.length) return alert("Belum ada data untuk diexport.");
+
+      const rows = [
+        ...incomes.map(i => `${i.date},Pemasukan,"${i.desc.replace(/"/g,'""')}",Pemasukan,${i.amount}`),
+        ...items.map(i => `${i.date},Pengeluaran,"${i.desc.replace(/"/g,'""')}",${i.cat},-${i.amount}`)
+      ];
+      const csv = ["Tanggal,Jenis,Keterangan,Kategori,Nominal", ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `pt-yayan-sejahtera-keuangan-${month}.csv`;
+      a.click();
+    };
+
+    monthFilter.onchange = render;
+    render();
+  </script>
+</body>
+</html>
